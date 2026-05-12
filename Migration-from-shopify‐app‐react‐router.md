@@ -52,7 +52,29 @@ bun add -d @shopify/app-bridge-ui-types
   }
 ```
 
-## 3. Update server imports
+## 3. Update your `tsconfig.json`
+
+This package is built for the Vite ecosystem and expects `moduleResolution: bundler`. Extend your app's `tsconfig.json` from the base config below or update your existing one to match these key options:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}
+```
+
+If your app has a `tsconfig.json` that extends `@shopify/typescript-configs/library.json`, remove that external extend and inline the options above instead. Vercel and other CI environments may not have that package available at build time.
+
+## 4. Update server imports
 
 In your server bootstrap (for example `app/shopify.server.ts`), replace React Router package imports with TanStack package imports.
 
@@ -70,7 +92,7 @@ If you use boundary headers, update those imports too:
 + import {boundary} from "@yanuaraditia/shopify-app-tanstack/server";
 ```
 
-## 4. Wrap protected UI routes with the new AppProvider
+## 5. Wrap protected UI routes with the new AppProvider
 
 For embedded admin routes, use `AppProvider` from this package's React entrypoint:
 
@@ -140,7 +162,7 @@ You can keep it wired and disable it when needed:
 </AppProvider>
 ```
 
-## 5. Move route definitions to TanStack Router
+## 6. Move route definitions to TanStack Router
 
 This package expects TanStack Router runtime patterns, so migrate React Router loaders/actions/components to TanStack Router route files.
 
@@ -150,7 +172,7 @@ At a minimum:
 - Keep your existing `authenticate.admin(request)` logic in route loaders.
 - Continue returning `apiKey` from protected route loaders and pass it to `AppProvider embedded apiKey={...}`.
 
-## 6. Migrate route loaders and actions
+## 7. Migrate route loaders and actions
 
 TanStack Router does not use React Router `action` in the same way, so you should split route logic like this:
 
@@ -190,12 +212,12 @@ For each migrated route:
 - Keep auth checks in both loader and mutation path.
 - Revalidate route data after successful mutation.
 
-## 7. Update app entry and navigation usage
+## 8. Update app entry and navigation usage
 
 - Replace React Router navigation hooks/components usage with TanStack Router equivalents (`useNavigate`, `Link`, and route APIs from `@tanstack/react-router`).
 - Ensure embedded app navigation still flows through App Bridge events by rendering pages inside this package's `AppProvider`.
 
-## 8. Validate locally
+## 9. Validate locally
 
 ```sh
 bun run build
