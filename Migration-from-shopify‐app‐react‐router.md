@@ -1,5 +1,3 @@
-# Migration from `@shopify/shopify-app-react-router` to `@yanuaraditia/shopify-app-tanstack`
-
 If your app currently uses `@shopify/shopify-app-react-router`, use this checklist to migrate directly to `@yanuaraditia/shopify-app-tanstack`.
 
 > [!WARNING]
